@@ -322,6 +322,10 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
 
+    .ac-selector-wrap {
+      margin-bottom: 15px;
+    }
+
     @media (max-width: 600px) {
       .seat-row { grid-template-columns: 1fr; }
       .snapshot-grid { grid-template-columns: 1fr !important; }
@@ -354,11 +358,11 @@
 
     <section id="app-screen" class="hidden">
       <div class="card" id="main-nav-bar">
-        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 0;">
           <h2 id="hello" style="margin:0; font-size: 1.1rem; color: var(--ink);"></h2>
           <button id="macro-exit-btn" class="btn secondary" style="font-size:12px; padding:6px 12px;">Back to Home</button>
         </div>
-        <p id="sub-hello-text" class="small">Create your forecast or view the current global average.</p>
+        <p id="sub-hello-text" class="small hidden">Create your forecast or view the current global average.</p>
         <div class="tabs">
           <button class="tab active" data-tab="submit">Predict</button>
           <button class="tab" data-tab="crowd">Crowd Wisdom</button>
@@ -366,7 +370,6 @@
       </div>
 
       <section id="tab-submit" class="tab-panel">
-        <div id="submit-message" class="message">Assign 294 seats to see your result. Remaining seats are tracked automatically.</div>
         <div class="card">
           <div class="helper-bar">
             <div id="remaining-seats" class="remaining-count">Remaining: 294</div>
@@ -393,7 +396,13 @@
             <div class="ac-progress" style="height:6px; background:#e5edff; border-radius:99px; overflow:hidden;">
               <div id="ac-progress-fill" style="height:100%; background:var(--primary); width:0;"></div>
             </div>
-            <h3 id="ac-name" style="margin-top:12px; color: var(--ink);"></h3>
+            
+            <div class="ac-selector-wrap" style="margin-top: 15px;">
+              <input type="text" id="ac-search-input" list="ac-search-list" placeholder="Search or select constituency..." style="font-size: 14px; padding: 10px;" />
+              <datalist id="ac-search-list"></datalist>
+            </div>
+
+            <h3 id="ac-name" style="margin-top:5px; color: var(--ink);"></h3>
             <div id="ac-chips" class="chip-grid"></div>
             <div style="display:flex; justify-content:space-between; margin-top:12px;">
               <button id="ac-prev" class="btn secondary">Previous</button>
@@ -453,7 +462,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const configFromEnv = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
@@ -542,14 +551,13 @@
         if (editBtn) editBtn.classList.remove('hidden');
       } else {
         btn.disabled = false;
-        btn.textContent = state.editMode ? "Update My Forecast" : "Submit Forecast";
+        btn.textContent = state.editMode ? "Update Global Forecast" : "Submit Forecast";
         if (editBtn) editBtn.classList.add('hidden');
       }
     }
 
     function renderSeatBuilder() {
       const box = document.getElementById('seat-list');
-      // Create initial structure if empty
       if (box.children.length === 0) {
         PARTIES.forEach(p => {
           const row = document.createElement('div');
@@ -592,7 +600,6 @@
     }
 
     function handleSeatChange(party, newVal) {
-      const current = state.form.statewide[party] || 0;
       const totalUsedExcludingCurrent = PARTIES
         .filter(p => p !== party)
         .reduce((s, p) => s + (state.form.statewide[p] || 0), 0);
@@ -639,15 +646,20 @@
       const nameEl = document.getElementById('ac-name');
       if (idxEl) idxEl.textContent = `${state.acIndex + 1} / 50`;
       if (nameEl) nameEl.textContent = ac;
+      
       const chips = document.getElementById('ac-chips');
       if (!chips) return;
       chips.innerHTML = '';
       PARTIES.forEach(p => {
         const btn = document.createElement('button');
-        btn.className = `chip ${state.form.constituencies[ac] === p ? 'active' : ''}`;
+        const isActive = state.form.constituencies[ac] === p;
+        btn.className = `chip ${isActive ? 'active' : ''}`;
         btn.style.setProperty('--party-color', PARTY_META[p].color);
         btn.textContent = PARTY_META[p].short;
-        btn.onclick = () => { state.form.constituencies[ac] = p; renderAC(); };
+        btn.onclick = () => { 
+          state.form.constituencies[ac] = isActive ? '' : p;
+          renderAC(); 
+        };
         chips.appendChild(btn);
       });
       const fill = document.getElementById('ac-progress-fill');
@@ -799,6 +811,7 @@
       document.getElementById('name-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
       document.getElementById('hello').textContent = `Predicting as: ${name}`;
+      document.getElementById('sub-hello-text').classList.add('hidden');
       document.querySelector('.tabs').classList.remove('hidden');
       document.querySelectorAll('.wisdom-secondary-section').forEach(el => el.classList.remove('hidden'));
       renderSeatBuilder();
@@ -843,6 +856,25 @@
     document.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
     document.getElementById('snapshot-mode-seats').onclick = () => { state.snapshotMode = 'seats'; renderCrowd(); };
     document.getElementById('snapshot-mode-share').onclick = () => { state.snapshotMode = 'share'; renderCrowd(); };
+
+    const searchList = document.getElementById('ac-search-list');
+    TOP_50.forEach(ac => {
+      const opt = document.createElement('option');
+      opt.value = ac;
+      searchList.appendChild(opt);
+    });
+
+    const searchInput = document.getElementById('ac-search-input');
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      const idx = TOP_50.indexOf(val);
+      if (idx !== -1) {
+        state.acIndex = idx;
+        renderAC();
+        searchInput.value = '';
+        searchInput.blur();
+      }
+    });
   </script>
 </body>
 </html>
