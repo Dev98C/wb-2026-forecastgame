@@ -144,6 +144,7 @@
       padding: 12px;
       margin-bottom: 8px;
       background: #fcfdff;
+      transition: border-color 0.2s;
     }
 
     .party-token {
@@ -174,6 +175,7 @@
       border: 1px solid #d3e1ff;
       border-radius: 8px;
       padding: 6px;
+      color: var(--ink);
     }
 
     .seat-slider {
@@ -194,6 +196,7 @@
       background: var(--thumb-color, #2259c5);
       border: 2px solid #fff;
       cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
 
     .circle-btn {
@@ -207,6 +210,10 @@
       cursor: pointer;
     }
 
+    .circle-btn:active {
+      background: #d1e1ff;
+    }
+
     .helper-bar {
       display: flex;
       justify-content: space-between;
@@ -215,7 +222,17 @@
       padding: 10px;
       background: #f4f8ff;
       border-radius: 12px;
+      border: 1px solid var(--line);
     }
+
+    .remaining-count {
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .remaining-count.zero { color: var(--good); }
+    .remaining-count.error { color: var(--pink); }
 
     .ac-stage {
       background: #fbfdff;
@@ -292,6 +309,19 @@
     .landing-btn { padding: 18px; font-size: 1.1rem; border-radius: 14px; }
     .back-btn { margin-top: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.4); color: #fff; }
 
+    .message-box {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
     @media (max-width: 600px) {
       .seat-row { grid-template-columns: 1fr; }
       .snapshot-grid { grid-template-columns: 1fr !important; }
@@ -339,7 +369,7 @@
         <div id="submit-message" class="message">Assign 294 seats to see your result. Remaining seats are tracked automatically.</div>
         <div class="card">
           <div class="helper-bar">
-            <div id="remaining-seats" style="font-weight:900;">Remaining: 294</div>
+            <div id="remaining-seats" class="remaining-count">Remaining: 294</div>
             <div style="display:flex; gap:6px;">
               <button id="auto-distribute" class="btn secondary" style="font-size:11px;">Auto-Fill</button>
               <button id="reset-seats" class="btn secondary" style="font-size:11px;">Reset</button>
@@ -360,7 +390,7 @@
               <div id="ac-index" style="font-weight:800; color: var(--ink);"></div>
               <button id="hide-ac-btn" class="btn secondary" style="font-size:11px;">Minimize</button>
             </div>
-            <div class="ac-progress" style="height:6px; background:#e5edff; border-radius:999px; overflow:hidden;">
+            <div class="ac-progress" style="height:6px; background:#e5edff; border-radius:99px; overflow:hidden;">
               <div id="ac-progress-fill" style="height:100%; background:var(--primary); width:0;"></div>
             </div>
             <h3 id="ac-name" style="margin-top:12px; color: var(--ink);"></h3>
@@ -423,13 +453,11 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // Setup configuration
     const configFromEnv = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
     
-    // Values from your screenshot used for GitHub Pages
     const localFirebaseConfig = {
       apiKey: "AIzaSyBwko1w7EMg4MESzlqvzgikrQCVEh-nko", 
       authDomain: "wb2026-electionpred.firebaseapp.com",
@@ -475,40 +503,32 @@
     PARTIES.forEach(p => state.form.statewide[p] = 0);
     TOP_50.forEach(ac => state.form.constituencies[ac] = '');
 
-    const initAuth = async () => {
-      try {
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-      } catch (err) {
-        console.error("Auth error", err);
-      }
+    const showMessage = (text) => {
+      const box = document.createElement('div');
+      box.className = 'message-box';
+      box.textContent = text;
+      document.body.appendChild(box);
+      setTimeout(() => box.remove(), 2500);
     };
 
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, user => {
       state.user = user;
       if (user) {
         startDataSync();
+      } else {
+        signInAnonymously(auth);
       }
     });
-
-    initAuth();
 
     function startDataSync() {
       if (!state.user) return;
       const dataRef = ref(db, `/artifacts/${appId}/public/data/forecasts`);
-      onValue(dataRef, (snapshot) => {
-        const val = snapshot.val() || {};
+      onValue(dataRef, snap => {
+        const val = snap.val() || {};
         state.predictions = Object.values(val);
         state.myPrediction = val[state.user.uid];
         updateSubmitEligibility();
-        if (!document.getElementById('tab-crowd').classList.contains('hidden')) {
-          renderCrowd();
-        }
-      }, (err) => {
-        console.error("Sync failed:", err.message);
+        if (!document.getElementById('tab-crowd').classList.contains('hidden')) renderCrowd();
       });
     }
 
@@ -522,56 +542,95 @@
         if (editBtn) editBtn.classList.remove('hidden');
       } else {
         btn.disabled = false;
-        btn.textContent = state.editMode ? "Update Global Forecast" : "Submit Forecast";
+        btn.textContent = state.editMode ? "Update My Forecast" : "Submit Forecast";
         if (editBtn) editBtn.classList.add('hidden');
       }
     }
 
     function renderSeatBuilder() {
       const box = document.getElementById('seat-list');
-      box.innerHTML = '';
-      PARTIES.forEach(p => {
-        const current = state.form.statewide[p] || 0;
-        const used = PARTIES.reduce((s, party) => s + (state.form.statewide[party] || 0), 0);
-        const max = Math.min(TOTAL_SEATS, current + (TOTAL_SEATS - used));
-        
-        const row = document.createElement('div');
-        row.className = 'seat-row';
-        row.style.borderLeft = `6px solid ${PARTY_META[p].color}`;
-        row.innerHTML = `
-          <div class="party-token"><span class="party-logo" style="background:${PARTY_META[p].color}">${PARTY_META[p].short}</span><span>${p}</span></div>
-          <div class="seat-slider-wrap">
-            <div class="seat-slider-top">
-              <div class="seat-slider-val">${current}</div>
-              <input type="range" class="seat-slider" min="0" max="${max}" value="${current}" style="--thumb-color:${PARTY_META[p].color}">
-              <div style="display:flex; gap:4px;">
-                <button class="circle-btn minus">−</button>
-                <button class="circle-btn plus">+</button>
-              </div>
+      // Create initial structure if empty
+      if (box.children.length === 0) {
+        PARTIES.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'seat-row';
+          row.id = `row-${p.replace(/[^a-z0-9]/gi, '_')}`;
+          row.style.borderLeft = `6px solid ${PARTY_META[p].color}`;
+          row.innerHTML = `
+            <div class="party-token">
+              <span class="party-logo" style="background:${PARTY_META[p].color}">${PARTY_META[p].short}</span>
+              <span>${p}</span>
             </div>
-          </div>`;
-        
-        const slider = row.querySelector('input');
-        slider.oninput = () => {
-          state.form.statewide[p] = parseInt(slider.value);
-          renderSeatBuilder();
-          renderRemaining();
-        };
-        row.querySelector('.plus').onclick = () => {
-          if (used < TOTAL_SEATS) { state.form.statewide[p]++; renderSeatBuilder(); renderRemaining(); }
-        };
-        row.querySelector('.minus').onclick = () => {
-          if (state.form.statewide[p] > 0) { state.form.statewide[p]--; renderSeatBuilder(); renderRemaining(); }
-        };
-        box.appendChild(row);
-      });
+            <div class="seat-slider-wrap">
+              <div class="seat-slider-top">
+                <div class="seat-slider-val" id="val-${p.replace(/[^a-z0-9]/gi, '_')}">0</div>
+                <input type="range" class="seat-slider" id="slider-${p.replace(/[^a-z0-9]/gi, '_')}" 
+                  min="0" max="${TOTAL_SEATS}" value="0" style="--thumb-color:${PARTY_META[p].color}">
+                <div style="display:flex; gap:4px;">
+                  <button class="circle-btn minus" data-party="${p}">−</button>
+                  <button class="circle-btn plus" data-party="${p}">+</button>
+                </div>
+              </div>
+            </div>`;
+          
+          const slider = row.querySelector('input');
+          slider.oninput = () => {
+            handleSeatChange(p, parseInt(slider.value));
+          };
+          
+          row.querySelector('.plus').onclick = () => {
+            handleSeatChange(p, (state.form.statewide[p] || 0) + 1);
+          };
+          row.querySelector('.minus').onclick = () => {
+            handleSeatChange(p, (state.form.statewide[p] || 0) - 1);
+          };
+          
+          box.appendChild(row);
+        });
+      }
+      updateSeatSliderUI();
     }
 
-    function renderRemaining() {
+    function handleSeatChange(party, newVal) {
+      const current = state.form.statewide[party] || 0;
+      const totalUsedExcludingCurrent = PARTIES
+        .filter(p => p !== party)
+        .reduce((s, p) => s + (state.form.statewide[p] || 0), 0);
+      
+      const maxAllowed = TOTAL_SEATS - totalUsedExcludingCurrent;
+      
+      if (newVal > maxAllowed) {
+        newVal = maxAllowed;
+        showMessage("Limit reached, total seats cannot exceed 294.");
+      }
+      if (newVal < 0) newVal = 0;
+      
+      state.form.statewide[party] = newVal;
+      updateSeatSliderUI();
+    }
+
+    function updateSeatSliderUI() {
       const used = PARTIES.reduce((s, p) => s + (state.form.statewide[p] || 0), 0);
       const rem = TOTAL_SEATS - used;
-      const el = document.getElementById('remaining-seats');
-      if (el) el.textContent = `Remaining: ${rem}`;
+      
+      PARTIES.forEach(p => {
+        const current = state.form.statewide[p] || 0;
+        const slider = document.getElementById(`slider-${p.replace(/[^a-z0-9]/gi, '_')}`);
+        const valText = document.getElementById(`val-${p.replace(/[^a-z0-9]/gi, '_')}`);
+        
+        if (slider && valText) {
+          slider.value = current;
+          slider.max = current + rem;
+          valText.textContent = current;
+        }
+      });
+      
+      const remEl = document.getElementById('remaining-seats');
+      if (remEl) {
+        remEl.textContent = `Remaining: ${rem}`;
+        remEl.classList.toggle('zero', rem === 0);
+        remEl.classList.toggle('error', rem < 0);
+      }
     }
 
     function renderAC() {
@@ -596,9 +655,9 @@
     }
 
     async function submit() {
-      if (!state.user) return alert("Database connection required.");
+      if (!state.user) return showMessage("Connecting to database, please wait.");
       const used = PARTIES.reduce((s, p) => s + (state.form.statewide[p] || 0), 0);
-      if (used !== 294) return alert("Total seats must be exactly 294.");
+      if (used !== 294) return showMessage("Total seats must be exactly 294.");
       
       const entry = { 
         uid: state.user.uid, 
@@ -608,9 +667,13 @@
         timestamp: Date.now() 
       };
       
-      await set(ref(db, `/artifacts/${appId}/public/data/forecasts/${state.user.uid}`), entry);
-      state.editMode = false;
-      setTab('crowd');
+      try {
+        await set(ref(db, `/artifacts/${appId}/public/data/forecasts/${state.user.uid}`), entry);
+        state.editMode = false;
+        setTab('crowd');
+      } catch (e) {
+        showMessage("Submission failed, please check your connection.");
+      }
     }
 
     function renderCrowd() {
@@ -628,7 +691,8 @@
       let sum = PARTIES.reduce((s, p) => s + averages[p], 0);
       while (sum !== 294) {
         const diff = 294 - sum;
-        averages[PARTIES[0]] += (diff > 0 ? 1 : -1);
+        const p = PARTIES[0];
+        averages[p] += (diff > 0 ? 1 : -1);
         sum = PARTIES.reduce((s, p) => s + averages[p], 0);
       }
 
@@ -683,22 +747,6 @@
           list.appendChild(card);
         });
       }
-
-      const acList = document.getElementById('crowd-ac-list');
-      if (acList) {
-        acList.innerHTML = '';
-        TOP_50.forEach(ac => {
-          const tally = {};
-          state.predictions.forEach(p => { if (p.constituencies && p.constituencies[ac]) tally[p.constituencies[ac]] = (tally[p.constituencies[ac]] || 0) + 1; });
-          const winners = Object.entries(tally).sort((a,b) => b[1] - a[1]);
-          if (winners.length) {
-            const card = document.createElement('div');
-            card.className = 'ac-crowd-card';
-            card.innerHTML = `<strong>${ac}</strong><br><span style="color:${PARTY_META[winners[0][0]].color}">${winners[0][0]}</span> (${winners[0][1]} votes)`;
-            acList.appendChild(card);
-          }
-        });
-      }
     }
 
     function describeArc(cx, cy, rIn, rOut, start, end) {
@@ -745,7 +793,7 @@
 
     document.getElementById('start-btn').onclick = () => {
       const name = document.getElementById('name-input').value.trim();
-      if (!name) return alert("Name is required.");
+      if (!name) return showMessage("Please enter your name to begin.");
       state.userName = name;
       state.isMacroOnly = false;
       document.getElementById('name-screen').classList.add('hidden');
@@ -754,19 +802,20 @@
       document.querySelector('.tabs').classList.remove('hidden');
       document.querySelectorAll('.wisdom-secondary-section').forEach(el => el.classList.remove('hidden'));
       renderSeatBuilder();
-      renderRemaining();
     };
 
     document.getElementById('auto-distribute').onclick = () => {
       let used = PARTIES.reduce((s, p) => s + (state.form.statewide[p] || 0), 0);
       let rem = TOTAL_SEATS - used;
-      while(rem > 0) { PARTIES.forEach(p => { if(rem > 0) { state.form.statewide[p]++; rem--; }}); }
-      renderSeatBuilder(); renderRemaining();
+      while(rem > 0) {
+        PARTIES.forEach(p => { if(rem > 0) { state.form.statewide[p] = (state.form.statewide[p] || 0) + 1; rem--; }});
+      }
+      updateSeatSliderUI();
     };
 
     document.getElementById('reset-seats').onclick = () => {
       PARTIES.forEach(p => state.form.statewide[p] = 0);
-      renderSeatBuilder(); renderRemaining();
+      updateSeatSliderUI();
     };
 
     document.getElementById('submit-btn').onclick = submit;
