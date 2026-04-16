@@ -105,12 +105,6 @@
       outline: none;
     }
 
-    .top-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
     .tabs {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -208,10 +202,6 @@
       color: #1b4ca3;
       font-weight: 900;
       cursor: pointer;
-    }
-
-    .circle-btn:active {
-      background: #d1e1ff;
     }
 
     .helper-bar {
@@ -322,10 +312,6 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
 
-    .ac-selector-wrap {
-      margin-bottom: 15px;
-    }
-
     @media (max-width: 600px) {
       .seat-row { grid-template-columns: 1fr; }
       .snapshot-grid { grid-template-columns: 1fr !important; }
@@ -336,7 +322,6 @@
   <div class="container">
     <section id="name-screen" class="card hero">
       <h1>Predict West Bengal Elections 2026</h1>
-      
       <div id="landing-ui">
         <p>The collective intelligence of Bengal's voters, analyzed in real-time.</p>
         <div class="landing-btn-group">
@@ -344,9 +329,8 @@
           <button id="nudge-btn" class="btn accent landing-btn">It's your turn now!! 🗳️</button>
         </div>
       </div>
-
       <div id="naming-ui" class="hidden" style="margin-top: 24px;">
-        <p style="font-weight: bold; margin-bottom: 12px; color: #fff;">Join the forecast. Enter your name to start voting:</p>
+        <p style="font-weight: bold; margin-bottom: 12px; color: #fff;">Enter your name to start voting:</p>
         <input id="name-input" type="text" placeholder="Your name or alias" />
         <div style="margin-top: 16px; display: flex; gap: 8px;">
           <button id="start-btn" class="btn accent" style="flex: 1;">Start My Forecast</button>
@@ -358,11 +342,10 @@
 
     <section id="app-screen" class="hidden">
       <div class="card" id="main-nav-bar">
-        <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 0;">
+        <div style="display:flex; justify-content: space-between; align-items: center;">
           <h2 id="hello" style="margin:0; font-size: 1.1rem; color: var(--ink);"></h2>
           <button id="macro-exit-btn" class="btn secondary" style="font-size:12px; padding:6px 12px;">Back to Home</button>
         </div>
-        <p id="sub-hello-text" class="small hidden">Create your forecast or view the current global average.</p>
         <div class="tabs">
           <button class="tab active" data-tab="submit">Predict</button>
           <button class="tab" data-tab="crowd">Crowd Wisdom</button>
@@ -383,7 +366,7 @@
 
         <div class="card" id="ac-teaser-card">
           <h3>Constituency Challenge</h3>
-          <p class="small">Predict winners for 50 key seats across the state.</p>
+          <p class="small">Predict winners for 50 key battlegrounds across the state.</p>
           <button id="reveal-ac-btn" class="btn secondary">🗳️ Predict individual seats (Optional)</button>
         </div>
 
@@ -397,12 +380,12 @@
               <div id="ac-progress-fill" style="height:100%; background:var(--primary); width:0;"></div>
             </div>
             
-            <div class="ac-selector-wrap" style="margin-top: 15px;">
+            <div style="margin: 15px 0;">
               <input type="text" id="ac-search-input" list="ac-search-list" placeholder="Search or select constituency..." style="font-size: 14px; padding: 10px;" />
               <datalist id="ac-search-list"></datalist>
             </div>
 
-            <h3 id="ac-name" style="margin-top:5px; color: var(--ink);"></h3>
+            <h3 id="ac-name" style="margin:5px 0 10px; color: var(--ink);"></h3>
             <div id="ac-chips" class="chip-grid"></div>
             <div style="display:flex; justify-content:space-between; margin-top:12px;">
               <button id="ac-prev" class="btn secondary">Previous</button>
@@ -430,7 +413,7 @@
                 <button id="snapshot-mode-share" class="btn secondary" style="font-size:11px; padding:4px 8px;">Share</button>
               </div>
             </div>
-            <div id="leader-text" class="message" style="margin-top:12px; background:#f2f8ff;"></div>
+            <div id="leader-text" class="message-box" style="position:static; transform:none; margin-top:12px; background:#f2f8ff; color:var(--ink); box-shadow:none; border:1px solid var(--line);"></div>
             <div class="snapshot-grid" style="display:grid; grid-template-columns: 1.2fr 1fr; gap:16px; margin-top:16px;">
               <div class="house-wrap" style="background:#f9fbff; border-radius:14px; border:1px solid #dbe7fb;">
                 <div class="snapshot-chart-wrap">
@@ -445,15 +428,10 @@
             </div>
           </div>
         </div>
-
         <div class="wisdom-secondary-section">
           <div class="card">
             <h3 style="color: var(--ink);">Recent Global Forecasts</h3>
             <div id="all-predictions" class="forecast-grid"></div>
-          </div>
-          <div class="card">
-            <h3 style="color: var(--ink);">Constituency Consensus</h3>
-            <div id="crowd-ac-list" class="ac-crowd-grid"></div>
           </div>
         </div>
       </section>
@@ -465,16 +443,19 @@
     import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
+    // Setup configuration
     const configFromEnv = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
     
+    // Credentials provided in screenshot for hosting environments
     const localFirebaseConfig = {
-      apiKey: "AIzaSyBwko1w7EMg4MESzlqvzgikrQCVEh-nko", 
+      apiKey: "AIzaSyBwko1w7EMg4MESzlqvzgikrQCVEh-nko",
       authDomain: "wb2026-electionpred.firebaseapp.com",
       databaseURL: "https://wb2026-electionpred-default-rtdb.firebaseio.com/",
       projectId: "wb2026-electionpred",
       storageBucket: "wb2026-electionpred.firebasestorage.app",
       messagingSenderId: "242262012830",
-      appId: "1:242262012830:web:47900ded5f272e5a411c8f"
+      appId: "1:242262012830:web:47900ded5f272e5a411c8f",
+      measurementId: "G-82580G23WR"
     };
 
     const firebaseConfig = configFromEnv || localFirebaseConfig;
@@ -482,7 +463,8 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
     
-    const appIdRaw = typeof __app_id !== 'undefined' ? __app_id : 'wb-2026-election-forecast';
+    // Sanitize appId for valid RTDB paths
+    const appIdRaw = typeof __app_id !== 'undefined' ? __app_id : 'wb-2026-forecast';
     const appId = appIdRaw.replace(/[.#$[\]]/g, '_');
 
     const TOTAL_SEATS = 294;
@@ -495,7 +477,15 @@
       'ISF': { short: 'ISF', color: '#8d6ae3' },
       'OTHERS': { short: 'OTH', color: '#4f6788' }
     };
-    const TOP_50 = ['Bhabanipur','Nandigram','Singur','Ballygunge','Rashbehari','Tollyganj','Jadavpur','Kasba','Behala Purba','Behala Paschim','Kolkata Port','Metiaburuz','Chowrangee','Entally','Maniktala','Kashipur-Belgachhia','Dum Dum','Dum Dum Uttar','Baranagar','Bidhannagar','Rajarhat New Town','Barasat','Madhyamgram','Habra','Bangaon Dakshin','Krishnanagar Uttar','Krishnanagar Dakshin','Kalyani','Barrackpur','Khardaha','Naihati','Bhatpara','Noapara','Howrah Uttar','Howrah Madhya','Howrah Dakshin','Shibpur','Bally','Uttarpara','Sreerampur','Chandannagar','Diamond Harbour','Tamluk','Haldia','Mahisadal','Ghatal','Kharagpur Sadar','Durgapur Purba','Asansol Dakshin','Kulti'];
+
+    // Strategic High Profile ACs
+    const TOP_50 = [
+      'Nandigram', 'Bhabanipur', 'Diamond Harbour', 'Singur', 'Jadavpur', 'Krishnanagar Uttar', 'Bangaon Dakshin', 'Kalyani', 'Habra', 'Krishnanagar Dakshin',
+      'Haldia', 'Metiaburuz', 'Kolkata Port', 'Howrah Madhya', 'Barrackpur', 'Naihati', 'Bhatpara', 'Shibpur', 'Jhargram', 'Midnapore',
+      'Bankura', 'Purulia', 'Bishnupur', 'Kharagpur Sadar', 'Siliguri', 'Balurghat', 'Cooch Behar Dakshin', 'Darjeeling', 'Dabgram-Phulbari', 'English Bazar',
+      'Bhangar', 'Swarupnagar', 'Basirhat Dakshin', 'Amdanga', 'Jangipura', 'Rashbehari', 'Ballygunge', 'Dum Dum Uttar', 'Bidhannagar', 'Rajarhat New Town',
+      'Kasba', 'Behala Purba', 'Behala Paschim', 'Tamluk', 'Ghatal', 'Asansol Uttar', 'Durgapur Purba', 'Bolpur', 'Nanur', 'Berhampore'
+    ];
 
     const state = {
       user: null,
@@ -520,14 +510,26 @@
       setTimeout(() => box.remove(), 2500);
     };
 
+    const initAuth = async () => {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.error("Auth error", err);
+      }
+    };
+
     onAuthStateChanged(auth, user => {
       state.user = user;
       if (user) {
         startDataSync();
-      } else {
-        signInAnonymously(auth);
       }
     });
+
+    initAuth();
 
     function startDataSync() {
       if (!state.user) return;
@@ -580,19 +582,10 @@
                 </div>
               </div>
             </div>`;
-          
           const slider = row.querySelector('input');
-          slider.oninput = () => {
-            handleSeatChange(p, parseInt(slider.value));
-          };
-          
-          row.querySelector('.plus').onclick = () => {
-            handleSeatChange(p, (state.form.statewide[p] || 0) + 1);
-          };
-          row.querySelector('.minus').onclick = () => {
-            handleSeatChange(p, (state.form.statewide[p] || 0) - 1);
-          };
-          
+          slider.oninput = () => handleSeatChange(p, parseInt(slider.value));
+          row.querySelector('.plus').onclick = () => handleSeatChange(p, (state.form.statewide[p] || 0) + 1);
+          row.querySelector('.minus').onclick = () => handleSeatChange(p, (state.form.statewide[p] || 0) - 1);
           box.appendChild(row);
         });
       }
@@ -600,18 +593,10 @@
     }
 
     function handleSeatChange(party, newVal) {
-      const totalUsedExcludingCurrent = PARTIES
-        .filter(p => p !== party)
-        .reduce((s, p) => s + (state.form.statewide[p] || 0), 0);
-      
-      const maxAllowed = TOTAL_SEATS - totalUsedExcludingCurrent;
-      
-      if (newVal > maxAllowed) {
-        newVal = maxAllowed;
-        showMessage("Limit reached, total seats cannot exceed 294.");
-      }
+      const othersUsed = PARTIES.filter(p => p !== party).reduce((s, p) => s + (state.form.statewide[p] || 0), 0);
+      const max = TOTAL_SEATS - othersUsed;
+      if (newVal > max) newVal = max;
       if (newVal < 0) newVal = 0;
-      
       state.form.statewide[party] = newVal;
       updateSeatSliderUI();
     }
@@ -619,24 +604,20 @@
     function updateSeatSliderUI() {
       const used = PARTIES.reduce((s, p) => s + (state.form.statewide[p] || 0), 0);
       const rem = TOTAL_SEATS - used;
-      
       PARTIES.forEach(p => {
         const current = state.form.statewide[p] || 0;
         const slider = document.getElementById(`slider-${p.replace(/[^a-z0-9]/gi, '_')}`);
         const valText = document.getElementById(`val-${p.replace(/[^a-z0-9]/gi, '_')}`);
-        
         if (slider && valText) {
           slider.value = current;
           slider.max = current + rem;
           valText.textContent = current;
         }
       });
-      
       const remEl = document.getElementById('remaining-seats');
       if (remEl) {
         remEl.textContent = `Remaining: ${rem}`;
         remEl.classList.toggle('zero', rem === 0);
-        remEl.classList.toggle('error', rem < 0);
       }
     }
 
@@ -644,9 +625,8 @@
       const ac = TOP_50[state.acIndex];
       const idxEl = document.getElementById('ac-index');
       const nameEl = document.getElementById('ac-name');
-      if (idxEl) idxEl.textContent = `${state.acIndex + 1} / 50`;
+      if (idxEl) idxEl.textContent = `${state.acIndex + 1} / 50 High Profile ACs`;
       if (nameEl) nameEl.textContent = ac;
-      
       const chips = document.getElementById('ac-chips');
       if (!chips) return;
       chips.innerHTML = '';
@@ -667,25 +647,13 @@
     }
 
     async function submit() {
-      if (!state.user) return showMessage("Connecting to database, please wait.");
+      if (!state.user) return showMessage("Connecting, please wait.");
       const used = PARTIES.reduce((s, p) => s + (state.form.statewide[p] || 0), 0);
-      if (used !== 294) return showMessage("Total seats must be exactly 294.");
-      
-      const entry = { 
-        uid: state.user.uid, 
-        name: state.userName, 
-        statewide: state.form.statewide, 
-        constituencies: state.form.constituencies, 
-        timestamp: Date.now() 
-      };
-      
-      try {
-        await set(ref(db, `/artifacts/${appId}/public/data/forecasts/${state.user.uid}`), entry);
-        state.editMode = false;
-        setTab('crowd');
-      } catch (e) {
-        showMessage("Submission failed, please check your connection.");
-      }
+      if (used !== 294) return showMessage("Assign exactly 294 seats to submit.");
+      const entry = { uid: state.user.uid, name: state.userName, statewide: state.form.statewide, constituencies: state.form.constituencies, time: Date.now() };
+      await set(ref(db, `/artifacts/${appId}/public/data/forecasts/${state.user.uid}`), entry);
+      state.editMode = false;
+      setTab('crowd');
     }
 
     function renderCrowd() {
@@ -702,15 +670,13 @@
 
       let sum = PARTIES.reduce((s, p) => s + averages[p], 0);
       while (sum !== 294) {
-        const diff = 294 - sum;
-        const p = PARTIES[0];
-        averages[p] += (diff > 0 ? 1 : -1);
+        averages[PARTIES[0]] += (294 - sum > 0 ? 1 : -1);
         sum = PARTIES.reduce((s, p) => s + averages[p], 0);
       }
 
       const ordered = [...PARTIES].sort((a,b) => averages[b] - averages[a]);
       const leadEl = document.getElementById('leader-text');
-      if (leadEl) leadEl.textContent = `Global Collective Lead: ${ordered[0]} (${averages[ordered[0]]} seats).`;
+      if (leadEl) leadEl.textContent = `Global lead: ${ordered[0]} with ${averages[ordered[0]]} seats.`;
       
       const svg = document.getElementById('snapshot-svg');
       if (svg) {
@@ -783,7 +749,6 @@
       document.getElementById('name-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
       document.getElementById('hello').textContent = "Macro Results (View Only)";
-      document.getElementById('sub-hello-text').textContent = "Visualizing the consensus of all global participants.";
       document.querySelector('.tabs').classList.add('hidden');
       document.querySelectorAll('.wisdom-secondary-section').forEach(el => el.classList.add('hidden'));
       setTab('crowd');
@@ -799,9 +764,7 @@
       document.getElementById('landing-ui').classList.remove('hidden');
     };
 
-    document.getElementById('macro-exit-btn').onclick = () => {
-      location.reload();
-    };
+    document.getElementById('macro-exit-btn').onclick = () => location.reload();
 
     document.getElementById('start-btn').onclick = () => {
       const name = document.getElementById('name-input').value.trim();
@@ -811,7 +774,6 @@
       document.getElementById('name-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
       document.getElementById('hello').textContent = `Predicting as: ${name}`;
-      document.getElementById('sub-hello-text').classList.add('hidden');
       document.querySelector('.tabs').classList.remove('hidden');
       document.querySelectorAll('.wisdom-secondary-section').forEach(el => el.classList.remove('hidden'));
       renderSeatBuilder();
@@ -820,9 +782,7 @@
     document.getElementById('auto-distribute').onclick = () => {
       let used = PARTIES.reduce((s, p) => s + (state.form.statewide[p] || 0), 0);
       let rem = TOTAL_SEATS - used;
-      while(rem > 0) {
-        PARTIES.forEach(p => { if(rem > 0) { state.form.statewide[p] = (state.form.statewide[p] || 0) + 1; rem--; }});
-      }
+      while(rem > 0) { PARTIES.forEach(p => { if(rem > 0) { state.form.statewide[p]++; rem--; }}); }
       updateSeatSliderUI();
     };
 
@@ -854,8 +814,6 @@
     document.getElementById('ac-prev').onclick = () => { if(state.acIndex > 0) { state.acIndex--; renderAC(); }};
 
     document.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
-    document.getElementById('snapshot-mode-seats').onclick = () => { state.snapshotMode = 'seats'; renderCrowd(); };
-    document.getElementById('snapshot-mode-share').onclick = () => { state.snapshotMode = 'share'; renderCrowd(); };
 
     const searchList = document.getElementById('ac-search-list');
     TOP_50.forEach(ac => {
@@ -864,15 +822,14 @@
       searchList.appendChild(opt);
     });
 
-    const searchInput = document.getElementById('ac-search-input');
-    searchInput.addEventListener('input', (e) => {
+    document.getElementById('ac-search-input').addEventListener('input', (e) => {
       const val = e.target.value;
       const idx = TOP_50.indexOf(val);
       if (idx !== -1) {
         state.acIndex = idx;
         renderAC();
-        searchInput.value = '';
-        searchInput.blur();
+        e.target.value = '';
+        e.target.blur();
       }
     });
   </script>
