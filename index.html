@@ -204,6 +204,10 @@
       cursor: pointer;
     }
 
+    .circle-btn:active {
+      background: #d1e1ff;
+    }
+
     .helper-bar {
       display: flex;
       justify-content: space-between;
@@ -312,6 +316,61 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
 
+    /* Custom Dropdown Selector Styling */
+    .ac-selector-wrap {
+      margin: 15px 0;
+      position: relative;
+    }
+
+    .ac-selector-wrap input {
+      padding-right: 40px !important;
+    }
+
+    .ac-selector-arrow {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      opacity: 0.8;
+    }
+
+    .custom-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #bfd0f0;
+      border-radius: 10px;
+      margin-top: 4px;
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 8px 20px rgba(19, 36, 74, 0.15);
+    }
+
+    .dropdown-item {
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--ink);
+      cursor: pointer;
+      border-bottom: 1px solid #f0f4ff;
+    }
+
+    .dropdown-item:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-item:hover, .dropdown-item.active {
+      background: #f2f7ff;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
     @media (max-width: 600px) {
       .seat-row { grid-template-columns: 1fr; }
       .snapshot-grid { grid-template-columns: 1fr !important; }
@@ -366,7 +425,7 @@
 
         <div class="card" id="ac-teaser-card">
           <h3>Constituency Challenge</h3>
-          <p class="small">Predict winners for 50 key battlegrounds across the state.</p>
+          <p class="small">Predict winners for 50 key seats across the state.</p>
           <button id="reveal-ac-btn" class="btn secondary">🗳️ Predict individual seats (Optional)</button>
         </div>
 
@@ -376,13 +435,17 @@
               <div id="ac-index" style="font-weight:800; color: var(--ink);"></div>
               <button id="hide-ac-btn" class="btn secondary" style="font-size:11px;">Minimize</button>
             </div>
-            <div class="ac-progress" style="height:6px; background:#e5edff; border-radius:99px; overflow:hidden;">
+            <div class="ac-progress" style="height:6px; background:#e5edff; border-radius:999px; overflow:hidden;">
               <div id="ac-progress-fill" style="height:100%; background:var(--primary); width:0;"></div>
             </div>
             
-            <div style="margin: 15px 0;">
-              <input type="text" id="ac-search-input" list="ac-search-list" placeholder="Search or select constituency..." style="font-size: 14px; padding: 10px;" />
-              <datalist id="ac-search-list"></datalist>
+            <!-- Custom Searchable Dropdown Container -->
+            <div class="ac-selector-wrap" id="custom-ac-selector">
+              <input type="text" id="ac-search-input" placeholder="Search or select constituency..." autocomplete="off" />
+              <svg class="ac-selector-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+              </svg>
+              <div id="ac-dropdown-list" class="custom-dropdown hidden"></div>
             </div>
 
             <h3 id="ac-name" style="margin:5px 0 10px; color: var(--ink);"></h3>
@@ -443,10 +506,8 @@
     import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // Setup configuration
     const configFromEnv = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
     
-    // Credentials provided in screenshot for hosting environments
     const localFirebaseConfig = {
       apiKey: "AIzaSyBwko1w7EMg4MESzlqvzgikrQCVEh-nko",
       authDomain: "wb2026-electionpred.firebaseapp.com",
@@ -454,8 +515,7 @@
       projectId: "wb2026-electionpred",
       storageBucket: "wb2026-electionpred.firebasestorage.app",
       messagingSenderId: "242262012830",
-      appId: "1:242262012830:web:47900ded5f272e5a411c8f",
-      measurementId: "G-82580G23WR"
+      appId: "1:242262012830:web:47900ded5f272e5a411c8f"
     };
 
     const firebaseConfig = configFromEnv || localFirebaseConfig;
@@ -463,7 +523,6 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
     
-    // Sanitize appId for valid RTDB paths
     const appIdRaw = typeof __app_id !== 'undefined' ? __app_id : 'wb-2026-forecast';
     const appId = appIdRaw.replace(/[.#$[\]]/g, '_');
 
@@ -478,7 +537,6 @@
       'OTHERS': { short: 'OTH', color: '#4f6788' }
     };
 
-    // Strategic High Profile ACs
     const TOP_50 = [
       'Nandigram', 'Bhabanipur', 'Diamond Harbour', 'Singur', 'Jadavpur', 'Krishnanagar Uttar', 'Bangaon Dakshin', 'Kalyani', 'Habra', 'Krishnanagar Dakshin',
       'Haldia', 'Metiaburuz', 'Kolkata Port', 'Howrah Madhya', 'Barrackpur', 'Naihati', 'Bhatpara', 'Shibpur', 'Jhargram', 'Midnapore',
@@ -510,26 +568,14 @@
       setTimeout(() => box.remove(), 2500);
     };
 
-    const initAuth = async () => {
-      try {
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-      } catch (err) {
-        console.error("Auth error", err);
-      }
-    };
-
     onAuthStateChanged(auth, user => {
       state.user = user;
       if (user) {
         startDataSync();
+      } else {
+        signInAnonymously(auth);
       }
     });
-
-    initAuth();
 
     function startDataSync() {
       if (!state.user) return;
@@ -625,8 +671,9 @@
       const ac = TOP_50[state.acIndex];
       const idxEl = document.getElementById('ac-index');
       const nameEl = document.getElementById('ac-name');
-      if (idxEl) idxEl.textContent = `${state.acIndex + 1} / 50 High Profile ACs`;
+      if (idxEl) idxEl.textContent = `${state.acIndex + 1} / 50 Battlegrounds`;
       if (nameEl) nameEl.textContent = ac;
+      
       const chips = document.getElementById('ac-chips');
       if (!chips) return;
       chips.innerHTML = '';
@@ -644,6 +691,35 @@
       });
       const fill = document.getElementById('ac-progress-fill');
       if (fill) fill.style.width = `${((state.acIndex+1)/50)*100}%`;
+    }
+
+    function updateCustomDropdown(filter = '') {
+      const listEl = document.getElementById('ac-dropdown-list');
+      const filtered = TOP_50.filter(ac => ac.toLowerCase().includes(filter.toLowerCase()));
+      
+      listEl.innerHTML = '';
+      if (filtered.length === 0) {
+        listEl.classList.add('hidden');
+        return;
+      }
+
+      filtered.forEach(ac => {
+        const item = document.createElement('div');
+        item.className = 'dropdown-item' + (TOP_50[state.acIndex] === ac ? ' active' : '');
+        item.textContent = ac;
+        item.onmousedown = (e) => {
+          e.preventDefault();
+          const idx = TOP_50.indexOf(ac);
+          if (idx !== -1) {
+            state.acIndex = idx;
+            renderAC();
+            document.getElementById('ac-search-input').value = '';
+            listEl.classList.add('hidden');
+          }
+        };
+        listEl.appendChild(item);
+      });
+      listEl.classList.remove('hidden');
     }
 
     async function submit() {
@@ -815,23 +891,20 @@
 
     document.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
 
-    const searchList = document.getElementById('ac-search-list');
-    TOP_50.forEach(ac => {
-      const opt = document.createElement('option');
-      opt.value = ac;
-      searchList.appendChild(opt);
-    });
+    // Custom Searchable Dropdown Logic
+    const searchInput = document.getElementById('ac-search-input');
+    const dropdownList = document.getElementById('ac-dropdown-list');
 
-    document.getElementById('ac-search-input').addEventListener('input', (e) => {
-      const val = e.target.value;
-      const idx = TOP_50.indexOf(val);
-      if (idx !== -1) {
-        state.acIndex = idx;
-        renderAC();
-        e.target.value = '';
-        e.target.blur();
+    searchInput.onfocus = () => updateCustomDropdown(searchInput.value);
+    searchInput.oninput = () => updateCustomDropdown(searchInput.value);
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('custom-ac-selector').contains(e.target)) {
+        dropdownList.classList.add('hidden');
       }
     });
+
   </script>
 </body>
 </html>
