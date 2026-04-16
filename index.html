@@ -1,0 +1,1575 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WB 2026 Prediction Game</title>
+  <style>
+    :root {
+      --bg-1: #e8f0ff;
+      --bg-2: #f5ecff;
+      --card: #ffffff;
+      --ink: #13244a;
+      --muted: #5b6b8f;
+      --line: #d9e4fb;
+      --primary: #2259c5;
+      --primary-2: #1848a7;
+      --accent: #ff8e3c;
+      --accent-2: #ffba64;
+      --good: #168b49;
+      --chip: #eef4ff;
+      --pink: #f85495;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 0% 0%, #dbe9ff 0, transparent 45%),
+        radial-gradient(circle at 100% 20%, #fde2ff 0, transparent 40%),
+        linear-gradient(130deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 25px rgba(20, 40, 100, 0.08);
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #1f5ccc, #4b7ee8 58%, #7d9df0);
+      color: #fff;
+      border: 0;
+    }
+
+    h1, h2, h3 { margin: 0 0 8px; }
+    h1 { font-size: 1.8rem; letter-spacing: 0.2px; }
+    h2 { font-size: 1.2rem; }
+    h3 { font-size: 1.05rem; }
+    p { margin: 0 0 10px; color: var(--muted); }
+
+    .hero p { color: rgba(255, 255, 255, 0.92); }
+
+    .btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); background: var(--primary-2); }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn.secondary {
+      background: #edf3ff;
+      border: 1px solid #b6caf4;
+      color: #26488a;
+    }
+
+    .btn.accent {
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      color: #442200;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      border: 1px solid #bfd0f0;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 15px;
+      background: #fbfdff;
+      outline: none;
+    }
+
+    input:focus { border-color: #6b8fda; }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e5edff;
+      margin-top: 8px;
+      max-width: 420px;
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      padding: 11px;
+      font-weight: 700;
+      color: #31569c;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .seat-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #e1e9fa;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      background: #fcfdff;
+    }
+
+    .seat-party { font-weight: 700; color: #1d3d75; }
+    .party-token {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+    }
+
+    .party-logo {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .seat-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .circle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 0;
+      background: #e8f0ff;
+      color: #1b4ca3;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .seat-num {
+      min-width: 46px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #113168;
+      background: #f2f7ff;
+      border: 1px solid #d3e1ff;
+      border-radius: 8px;
+      padding: 4px 6px;
+    }
+    .seat-input-field {
+      width: 70px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #113168;
+      background: #f2f7ff;
+      border: 1px solid #d3e1ff;
+      border-radius: 8px;
+      padding: 6px 4px;
+    }
+
+    /* Slider styles */
+    .seat-slider-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .seat-slider-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seat-slider-val {
+      min-width: 52px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #113168;
+      background: #f2f7ff;
+      border: 1px solid #d3e1ff;
+      border-radius: 8px;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .seat-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #dce8ff;
+      outline: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .seat-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--thumb-color, #2259c5);
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(34,89,197,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .seat-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 3px 10px rgba(34,89,197,0.45);
+    }
+
+    .seat-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--thumb-color, #2259c5);
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(34,89,197,0.35);
+    }
+
+    .seat-slider-track-fill {
+      position: relative;
+    }
+
+    .seat-row {
+      grid-template-columns: 160px 1fr;
+    }
+
+    @media (max-width: 880px) {
+      .seat-row { grid-template-columns: 1fr; }
+    }
+
+    .helper-bar {
+      border-radius: 12px;
+      background: linear-gradient(120deg, #f4f8ff, #eef4ff);
+      border: 1px solid #d9e4fb;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .remaining {
+      font-weight: 800;
+      color: #143870;
+      font-size: 1.03rem;
+    }
+
+    .remaining.ok { color: var(--good); }
+
+
+    .ac-stage {
+      border: 1px solid #e1e9fb;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #fbfdff, #f4f8ff);
+      padding: 12px;
+    }
+
+    .ac-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ac-index {
+      font-size: 12px;
+      color: #4f6490;
+      font-weight: 700;
+      background: #eaf1ff;
+      border-radius: 999px;
+      padding: 5px 9px;
+    }
+
+    .ac-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #15386f;
+      margin-bottom: 8px;
+    }
+    .ac-search-wrap {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ac-search-wrap input {
+      flex: 1;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--party-color, #a6bce7);
+      background: var(--chip);
+      color: #23467e;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      color: #fff;
+      border-color: transparent;
+      background: var(--party-color, #265fcb);
+    }
+
+    .ac-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ac-progress {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e6eeff;
+      margin-bottom: 10px;
+      border: 1px solid #d4e1fb;
+    }
+
+    .ac-progress > div {
+      height: 100%;
+      width: 0;
+      transition: width 0.25s ease;
+      background: linear-gradient(120deg, #2863d0, #f85495);
+    }
+
+    .message {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #cbe0ff;
+      background: #f2f8ff;
+      color: #20477e;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .pred-card {
+      border: 1px solid #dce8fb;
+      border-radius: 10px;
+      padding: 8px;
+      background: #fbfdff;
+    }
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pred-name { font-weight: 800; color: #143970; }
+    .small { color: var(--muted); font-size: 13px; }
+    .mini-bars {
+      display: grid;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .mini-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 28px;
+      gap: 7px;
+      align-items: center;
+      font-size: 11px;
+      color: #2d4f89;
+    }
+    .mini-track {
+      height: 7px;
+      background: #e9effe;
+      border-radius: 999px;
+      overflow: hidden;
+      max-width: 110px;
+    }
+    .mini-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .mini-seat {
+      text-align: right;
+      font-weight: 800;
+      color: #1d3f7a;
+    }
+    .snapshot-shell {
+      border-radius: 16px;
+      padding: 12px;
+      background: #ffffff;
+      color: #1a3768;
+      border: 1px solid #dbe6fa;
+    }
+    .snapshot-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .snapshot-meta {
+      font-size: 12px;
+      color: #5a6f95;
+    }
+    .snapshot-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #1c3f7c;
+    }
+    .snapshot-controls {
+      display: flex;
+      gap: 6px;
+    }
+    .snapshot-btn {
+      border: 1px solid #c8d8f7;
+      background: #f3f7ff;
+      color: #2a4f8f;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .snapshot-btn.active {
+      background: #1f5ac5;
+      color: #ffffff;
+      border-color: #1f5ac5;
+    }
+    .snapshot-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+    }
+    .house-wrap {
+      background: #f9fbff;
+      border: 1px solid #dbe7fb;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .snapshot-chart-wrap {
+      position: relative;
+      margin: 0 auto;
+      width: min(100%, 560px);
+      aspect-ratio: 2 / 1.25;
+      background: #ffffff;
+      border: 1px solid #d9e5fb;
+      border-radius: 14px;
+      overflow: hidden;
+      padding: 8px;
+    }
+    .snapshot-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .snapshot-center {
+      position: absolute;
+      left: 50%;
+      top: 66%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+    .snapshot-center .k1 {
+      font-size: 12px;
+      color: #5b7198;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.4px;
+    }
+    .snapshot-center .k2 {
+      font-size: 34px;
+      font-weight: 900;
+      color: #1b3f7b;
+      line-height: 1;
+    }
+    .snapshot-legend {
+      margin-top: 8px;
+      color: #58709a;
+      font-size: 12px;
+    }
+    .snapshot-party-cards {
+      display: grid;
+      gap: 7px;
+    }
+    .snapshot-summary {
+      border-radius: 10px;
+      background: #f5f9ff;
+      border: 1px solid #d7e4fb;
+      padding: 8px;
+      margin-bottom: 6px;
+      color: #34588f;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .snapshot-party-card {
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #d8e5fb;
+      padding: 8px;
+      cursor: pointer;
+    }
+    .snapshot-party-card.active {
+      background: #f6f9ff;
+      border-color: #8eaee8;
+    }
+    .snapshot-party-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .snapshot-party-val {
+      font-weight: 800;
+      color: #1e437f;
+    }
+    .snapshot-party-sub {
+      font-size: 11px;
+      color: #5d739a;
+      margin-top: 5px;
+    }
+    .snapshot-party-track {
+      margin-top: 6px;
+      height: 7px;
+      border-radius: 999px;
+      background: #edf3ff;
+      overflow: hidden;
+    }
+    .snapshot-party-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .ac-crowd-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .ac-crowd-card {
+      border: 1px solid #dce8fb;
+      border-radius: 10px;
+      padding: 8px;
+      background: #fbfdff;
+    }
+    .ac-crowd-name {
+      font-weight: 800;
+      color: #1b3d73;
+      margin-bottom: 6px;
+      font-size: 13px;
+      line-height: 1.25;
+    }
+    .ac-crowd-meta {
+      font-size: 12px;
+      color: #476397;
+    }
+
+    .spark {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff1e2;
+      color: #7b4a10;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid #ffd5ab;
+    }
+
+    @media (max-width: 880px) {
+      .top-grid { grid-template-columns: 1fr; }
+      .seat-row { grid-template-columns: 1fr; }
+      .seat-controls { justify-content: flex-start; }
+      .forecast-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ac-crowd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .snapshot-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .forecast-grid { grid-template-columns: 1fr; }
+      .ac-crowd-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section id="name-screen" class="card hero">
+      <h1>Predict West Bengal Elections 2026</h1>
+      <input id="name-input" type="text" placeholder="Enter your name" />
+      <div style="margin-top: 10px; display: flex; gap: 8px; align-items: center;">
+        <button id="start-btn" class="btn accent">Start Forecast</button>
+      </div>
+    </section>
+
+    <section id="app-screen" class="hidden">
+      <div class="top-grid">
+        <div class="card">
+          <h2 id="hello"></h2>
+          <p>Create your seat forecast and optionally play constituency challenge.</p>
+          <div class="tabs">
+            <button class="tab active" data-tab="submit">Predict</button>
+            <button class="tab" data-tab="crowd">Crowd Wisdom</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="tab-submit" class="tab-panel">
+        <div id="submit-message" class="message">Tip: Start by assigning seats to major parties. Remaining seats are tracked automatically.</div>
+
+        <div class="card">
+          <h3>Statewide Seat Builder (Total 294)</h3>
+          <div class="helper-bar">
+            <div id="remaining-seats" class="remaining">Remaining seats: 294</div>
+            <div style="display: flex; gap: 8px;">
+              <button id="auto-distribute" class="btn secondary">Auto-Distribute Remaining</button>
+              <button id="reset-seats" class="btn secondary">Reset Seats</button>
+            </div>
+          </div>
+          <div id="seat-list"></div>
+        </div>
+
+        <div class="card" id="ac-teaser-card">
+          <h3>Constituency Challenge <span style="font-weight:400;color:var(--muted);font-size:0.9rem;">(Optional)</span></h3>
+          <p class="small">Go seat-by-seat and predict winners for 50 key constituencies. You can skip this and still submit your statewide forecast.</p>
+          <button id="reveal-ac-btn" class="btn secondary" style="margin-top:4px;">🗳️ Want to predict individual seats?</button>
+        </div>
+
+        <div class="card hidden" id="ac-challenge-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="margin:0;">Constituency Challenge <span style="font-weight:400;color:var(--muted);font-size:0.9rem;">(Optional)</span></h3>
+            <button id="hide-ac-btn" class="btn secondary" style="font-size:12px;padding:6px 10px;">✕ Collapse</button>
+          </div>
+          <div class="ac-progress"><div id="ac-progress-fill"></div></div>
+          <div class="ac-stage">
+            <div class="ac-top">
+              <div class="ac-index" id="ac-index">1 / 50</div>
+              <div class="small" id="ac-picked-count">Picked: 0 of 50</div>
+            </div>
+            <div class="ac-search-wrap">
+              <input id="ac-search-input" type="text" placeholder="Search constituency and jump..." list="ac-search-list" />
+              <button id="ac-search-btn" class="btn secondary">Go</button>
+            </div>
+            <datalist id="ac-search-list"></datalist>
+            <div class="ac-name" id="ac-name"></div>
+            <div id="ac-chips" class="chip-grid"></div>
+            <div class="ac-nav">
+              <button id="ac-prev" class="btn secondary">Previous</button>
+              <button id="ac-clear" class="btn secondary">Skip This AC</button>
+              <button id="ac-next" class="btn">Next</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="submit-btn" class="btn accent">Submit Forecast</button>
+          <button id="edit-btn" class="btn secondary hidden">✏️ Edit My Forecast</button>
+          <button id="quick-finish" class="btn secondary">Auto-Fill Remaining to Others</button>
+        </div>
+      </section>
+
+      <section id="tab-crowd" class="tab-panel hidden">
+        <div class="card">
+          <div class="snapshot-shell">
+            <div class="snapshot-header">
+              <div>
+                <div class="snapshot-title">Crowd Snapshot</div>
+                <div id="crowd-count" class="snapshot-meta"></div>
+              </div>
+              <div class="snapshot-controls">
+                <button id="snapshot-mode-seats" class="snapshot-btn active">Seats</button>
+                <button id="snapshot-mode-share" class="snapshot-btn">Vote Share View</button>
+              </div>
+            </div>
+            <div id="leader-text" class="message"></div>
+            <div class="snapshot-grid">
+              <div class="house-wrap">
+                <div class="snapshot-chart-wrap">
+                  <svg id="snapshot-svg" class="snapshot-svg" viewBox="0 0 520 330" aria-label="Crowd semicircle chart"></svg>
+                  <div class="snapshot-center">
+                    <div class="k1">ASSEMBLY<br>STRENGTH</div>
+                    <div class="k2">294</div>
+                  </div>
+                </div>
+                <div class="snapshot-legend">294-seat assembly map. Click a party card to focus.</div>
+              </div>
+              <div id="snapshot-party-cards" class="snapshot-party-cards"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Forecasts</h3>
+          <div id="all-predictions" class="forecast-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3>Constituency Crowd Picks</h3>
+          <div id="crowd-ac-list" class="ac-crowd-grid"></div>
+        </div>
+      </section>
+
+    </section>
+  </div>
+
+  <script>
+    const TOTAL_SEATS = 294;
+    // Updated keys for production launch to ensure a clean slate.
+    const DATA_KEY = 'wb2026_prod_predictions_v1';
+    const RESPONDER_KEY = 'wb2026_prod_responder_v1';
+    const LEGACY_DATA_KEYS = [
+      'wb_2026_predictions_noinstall_v1',
+      'wb_2026_predictions_noinstall_v2',
+      'wb_2026_predictions_noinstall_v3',
+      'wb_2026_responder_lock_v1',
+      'wb_2026_responder_lock_v2',
+      'wb_2026_profile_noinstall_v2',
+      'wb_2026_admin_auth_v1'
+    ];
+
+    const PARTIES = ['AITC (TMC)', 'BJP', 'CPI(M)', 'INC', 'ISF', 'OTHERS'];
+    const PARTY_META = {
+      'AITC (TMC)': { short: 'TMC', color: '#5a9e0d' },
+      'BJP': { short: 'BJP', color: '#f28c28' },
+      'CPI(M)': { short: 'CPM', color: '#d90000' },
+      'INC': { short: 'INC', color: '#1663b7' },
+      'ISF': { short: 'ISF', color: '#8d6ae3' },
+      'OTHERS': { short: 'OTH', color: '#4f6788' }
+    };
+    const TOP_50 = [
+      'Bhabanipur','Nandigram','Singur','Ballygunge','Rashbehari','Tollyganj','Jadavpur','Kasba','Behala Purba','Behala Paschim',
+      'Kolkata Port','Metiaburuz','Chowrangee','Entally','Maniktala','Kashipur-Belgachhia','Dum Dum','Dum Dum Uttar','Baranagar','Bidhannagar',
+      'Rajarhat New Town','Barasat','Madhyamgram','Habra','Bangaon Dakshin','Krishnanagar Uttar','Krishnanagar Dakshin','Kalyani','Barrackpur','Khardaha',
+      'Naihati','Bhatpara','Noapara','Howrah Uttar','Howrah Madhya','Howrah Dakshin','Shibpur','Bally','Uttarpara','Sreerampur',
+      'Chandannagar','Diamond Harbour','Tamluk','Haldia','Mahisadal','Ghatal','Kharagpur Sadar','Durgapur Purba','Asansol Dakshin','Kulti'
+    ];
+
+    // Clean publish state: remove older local data keys so first deploy starts empty.
+    LEGACY_DATA_KEYS.forEach((key) => localStorage.removeItem(key));
+
+    const state = {
+      userName: '',
+      predictions: loadJson(DATA_KEY, []),
+      responder: loadJson(RESPONDER_KEY, { hasSubmitted: false, responderName: '', responseId: '' }),
+      snapshotMode: 'seats',
+      snapshotFocusParty: '',
+      acIndex: 0,
+      editMode: false,
+      form: makeEmptyForm()
+    };
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(DATA_KEY, JSON.stringify(state.predictions));
+      localStorage.setItem(RESPONDER_KEY, JSON.stringify(state.responder));
+    }
+
+    function makeEmptySeats() {
+      const out = {};
+      PARTIES.forEach((p) => { out[p] = 0; });
+      return out;
+    }
+
+    function makeEmptyConstituencies() {
+      const out = {};
+      TOP_50.forEach((ac) => { out[ac] = ''; });
+      return out;
+    }
+
+    function makeEmptyForm() {
+      return { statewide: makeEmptySeats(), constituencies: makeEmptyConstituencies() };
+    }
+
+    function partyMeta(party) {
+      return PARTY_META[party] || { short: party.slice(0, 3).toUpperCase(), color: '#64748b' };
+    }
+
+    function renderPartyTokenHtml(party) {
+      const meta = partyMeta(party);
+      return '<span class="party-token"><span class="party-logo" style="background:' + meta.color + ';">' + meta.short + '</span><span>' + party + '</span></span>';
+    }
+
+    function remainingSeats() {
+      const used = PARTIES.reduce((sum, p) => sum + Number(state.form.statewide[p] || 0), 0);
+      return TOTAL_SEATS - used;
+    }
+
+    function hasAlreadyResponded(name) {
+      const normalized = (name || '').trim().toLowerCase();
+      const nameExists = state.predictions.some((p) => String(p.name || '').trim().toLowerCase() === normalized);
+      return state.responder.hasSubmitted || nameExists;
+    }
+
+    function pickedAcCount() {
+      return TOP_50.filter((ac) => state.form.constituencies[ac]).length;
+    }
+
+    function clampAcIndex() {
+      if (state.acIndex < 0) state.acIndex = 0;
+      if (state.acIndex >= TOP_50.length) state.acIndex = TOP_50.length - 1;
+    }
+
+    function addSeat(party) {
+      if (remainingSeats() <= 0) return;
+      state.form.statewide[party] += 1;
+      renderSeatBuilder();
+    }
+
+    function removeSeat(party) {
+      if (state.form.statewide[party] <= 0) return;
+      state.form.statewide[party] -= 1;
+      renderSeatBuilder();
+    }
+
+    function setSeatValue(party, rawValue, inputEl) {
+      const text = String(rawValue ?? '');
+      const digits = text.replace(/\D/g, '');
+      const clean = digits === '' ? 0 : Number(digits);
+      const otherTotal = PARTIES
+        .filter((p) => p !== party)
+        .reduce((sum, p) => sum + Number(state.form.statewide[p] || 0), 0);
+      const maxAllowed = Math.max(0, TOTAL_SEATS - otherTotal);
+      if (clean > maxAllowed) {
+        state.form.statewide[party] = maxAllowed;
+        if (inputEl) {
+          inputEl.value = maxAllowed > 0 ? String(maxAllowed) : '';
+        }
+        showSeatLimitPopup();
+      } else {
+        state.form.statewide[party] = Number.isFinite(clean) ? clean : 0;
+      }
+      renderRemainingSeats();
+    }
+
+    function autoDistributeRemaining() {
+      let rem = remainingSeats();
+      let i = 0;
+      while (rem > 0) {
+        const party = PARTIES[i % PARTIES.length];
+        state.form.statewide[party] += 1;
+        rem -= 1;
+        i += 1;
+      }
+      setSubmitMessage('Remaining seats distributed across parties. Fine-tune with +/- for your final call.');
+      renderSeatBuilder();
+    }
+
+    function fillOthersWithRemaining() {
+      const rem = remainingSeats();
+      if (rem > 0) {
+        state.form.statewide['OTHERS'] += rem;
+      }
+      renderSeatBuilder();
+      setSubmitMessage('Remaining seats assigned to OTHERS so you can submit quickly.');
+    }
+
+    function resetSeats() {
+      state.form.statewide = makeEmptySeats();
+      renderSeatBuilder();
+      setSubmitMessage('Seat builder reset. Start fresh and have fun with your scenario.');
+    }
+
+    function setSubmitMessage(text) {
+      document.getElementById('submit-message').textContent = text;
+    }
+
+    function showSeatLimitPopup() {
+      alert('Easy Tiger !! There are only 294 seats in the Assembly');
+    }
+
+    function renderSeatBuilder() {
+      const box = document.getElementById('seat-list');
+      box.innerHTML = '';
+
+      PARTIES.forEach((party) => {
+        const meta = partyMeta(party);
+        const currentVal = Number(state.form.statewide[party] || 0);
+        const otherTotal = PARTIES
+          .filter((p) => p !== party)
+          .reduce((sum, p) => sum + Number(state.form.statewide[p] || 0), 0);
+        const sliderMax = Math.max(currentVal, Math.min(TOTAL_SEATS, TOTAL_SEATS - otherTotal));
+
+        const row = document.createElement('div');
+        row.className = 'seat-row';
+        row.style.borderLeft = '6px solid ' + meta.color;
+        row.style.gridTemplateColumns = '160px 1fr';
+
+        const left = document.createElement('div');
+        left.className = 'seat-party';
+        left.innerHTML = renderPartyTokenHtml(party);
+
+        const right = document.createElement('div');
+        right.className = 'seat-slider-wrap';
+        right.innerHTML =
+          '<div class="seat-slider-top">' +
+            '<div class="seat-slider-val" id="slider-val-' + party.replace(/[^a-z0-9]/gi, '_') + '">' + currentVal + '</div>' +
+            '<input class="seat-slider" type="range" min="0" max="' + sliderMax + '" step="1" value="' + currentVal + '"' +
+              ' data-party-slider="' + party + '"' +
+              ' style="--thumb-color:' + meta.color + '; background: linear-gradient(to right, ' + meta.color + ' ' + (sliderMax > 0 ? Math.round((currentVal / sliderMax) * 100) : 0) + '%, #dce8ff ' + (sliderMax > 0 ? Math.round((currentVal / sliderMax) * 100) : 0) + '%);"' +
+            '>' +
+            '<div style="display:flex;gap:4px;">' +
+              '<button class="circle-btn" data-action="minus" data-party="' + party + '">−</button>' +
+              '<button class="circle-btn" data-action="plus" data-party="' + party + '">+</button>' +
+            '</div>' +
+          '</div>';
+
+        row.appendChild(left);
+        row.appendChild(right);
+        box.appendChild(row);
+      });
+
+      // Wire up slider events
+      box.querySelectorAll('.seat-slider').forEach((slider) => {
+        const party = slider.dataset.partySlider;
+        const valId = 'slider-val-' + party.replace(/[^a-z0-9]/gi, '_');
+
+        slider.addEventListener('input', () => {
+          const rawVal = Number(slider.value);
+          const otherTotal = PARTIES
+            .filter((p) => p !== party)
+            .reduce((sum, p) => sum + Number(state.form.statewide[p] || 0), 0);
+          const maxAllowed = Math.max(0, TOTAL_SEATS - otherTotal);
+          const clamped = Math.min(rawVal, maxAllowed);
+          if (rawVal > maxAllowed) {
+            slider.value = clamped;
+            showSeatLimitPopup();
+          }
+          state.form.statewide[party] = clamped;
+          // Update displayed value
+          const valEl = document.getElementById(valId);
+          if (valEl) valEl.textContent = clamped;
+          // Update slider gradient
+          const pct = slider.max > 0 ? Math.round((clamped / Number(slider.max)) * 100) : 0;
+          slider.style.background = 'linear-gradient(to right, ' + partyMeta(party).color + ' ' + pct + '%, #dce8ff ' + pct + '%)';
+          // Update max for other sliders since remaining changed
+          updateAllSliderMaxes();
+          renderRemainingSeats();
+        });
+      });
+
+      // Wire up +/- circle buttons
+      box.querySelectorAll('.circle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const party = btn.dataset.party;
+          const action = btn.dataset.action;
+          if (action === 'plus') {
+            if (remainingSeats() <= 0) return;
+            state.form.statewide[party] = Number(state.form.statewide[party] || 0) + 1;
+          } else {
+            if (state.form.statewide[party] <= 0) return;
+            state.form.statewide[party] = Number(state.form.statewide[party] || 0) - 1;
+          }
+          // Sync slider & label without full re-render
+          const valId = 'slider-val-' + party.replace(/[^a-z0-9]/gi, '_');
+          const sliderEl = box.querySelector('[data-party-slider="' + party + '"]');
+          const valEl = document.getElementById(valId);
+          const newVal = Number(state.form.statewide[party]);
+          if (sliderEl) sliderEl.value = newVal;
+          if (valEl) valEl.textContent = newVal;
+          if (sliderEl) {
+            const pct = sliderEl.max > 0 ? Math.round((newVal / Number(sliderEl.max)) * 100) : 0;
+            sliderEl.style.background = 'linear-gradient(to right, ' + partyMeta(party).color + ' ' + pct + '%, #dce8ff ' + pct + '%)';
+          }
+          updateAllSliderMaxes();
+          renderRemainingSeats();
+        });
+      });
+
+      renderRemainingSeats();
+    }
+
+    function updateAllSliderMaxes() {
+      const box = document.getElementById('seat-list');
+      if (!box) return;
+      box.querySelectorAll('.seat-slider').forEach((slider) => {
+        const party = slider.dataset.partySlider;
+        const currentVal = Number(state.form.statewide[party] || 0);
+        const otherTotal = PARTIES
+          .filter((p) => p !== party)
+          .reduce((sum, p) => sum + Number(state.form.statewide[p] || 0), 0);
+        const newMax = Math.max(currentVal, TOTAL_SEATS - otherTotal);
+        slider.max = newMax;
+        slider.value = currentVal;
+        const pct = newMax > 0 ? Math.round((currentVal / newMax) * 100) : 0;
+        slider.style.background = 'linear-gradient(to right, ' + partyMeta(party).color + ' ' + pct + '%, #dce8ff ' + pct + '%)';
+      });
+    }
+
+    function renderRemainingSeats() {
+      const rem = remainingSeats();
+      const remBox = document.getElementById('remaining-seats');
+      if (!remBox) return;
+      remBox.textContent = 'Remaining seats: ' + Math.max(0, rem);
+      remBox.classList.toggle('ok', rem === 0);
+    }
+
+    function renderConstituencyStage() {
+      clampAcIndex();
+      const acName = TOP_50[state.acIndex];
+      document.getElementById('ac-index').textContent = (state.acIndex + 1) + ' / ' + TOP_50.length;
+      document.getElementById('ac-name').textContent = acName;
+      document.getElementById('ac-picked-count').textContent = 'Picked: ' + pickedAcCount() + ' of ' + TOP_50.length;
+
+      const progressPct = ((state.acIndex + 1) / TOP_50.length) * 100;
+      document.getElementById('ac-progress-fill').style.width = progressPct + '%';
+
+      const chips = document.getElementById('ac-chips');
+      chips.innerHTML = '';
+      PARTIES.forEach((party) => {
+        const chip = document.createElement('button');
+        chip.className = 'chip' + (state.form.constituencies[acName] === party ? ' active' : '');
+        chip.style.setProperty('--party-color', partyMeta(party).color);
+        chip.textContent = partyMeta(party).short;
+        chip.title = party;
+        chip.addEventListener('click', () => {
+          state.form.constituencies[acName] = party;
+          renderConstituencyStage();
+          setSubmitMessage('Saved pick for ' + acName + '. Keep going or skip to next.');
+        });
+        chips.appendChild(chip);
+      });
+    }
+
+    function moveAc(step) {
+      state.acIndex += step;
+      clampAcIndex();
+      renderConstituencyStage();
+    }
+
+    function clearCurrentAc() {
+      const acName = TOP_50[state.acIndex];
+      state.form.constituencies[acName] = '';
+      renderConstituencyStage();
+      setSubmitMessage(acName + ' skipped. Constituency picks are optional.');
+    }
+
+    function populateAcSearchList() {
+      const list = document.getElementById('ac-search-list');
+      if (!list) return;
+      list.innerHTML = '';
+      TOP_50.forEach((ac) => {
+        const opt = document.createElement('option');
+        opt.value = ac;
+        list.appendChild(opt);
+      });
+    }
+
+    function searchAndJumpAc() {
+      const input = document.getElementById('ac-search-input');
+      if (!input) return;
+      const query = input.value.trim().toLowerCase();
+      if (!query) return;
+      const idx = TOP_50.findIndex((ac) => ac.toLowerCase().includes(query));
+      if (idx === -1) {
+        alert('No matching constituency found in Top 50 list.');
+        return;
+      }
+      state.acIndex = idx;
+      renderConstituencyStage();
+    }
+
+    function setTab(tab) {
+      document.querySelectorAll('.tab').forEach((el) => {
+        el.classList.toggle('active', el.dataset.tab === tab);
+      });
+      document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      if (tab === 'crowd') renderCrowd();
+      if (tab === 'submit') {
+        renderSeatBuilder();
+        // Only render AC stage if challenge panel is currently visible
+        const acCard = document.getElementById('ac-challenge-card');
+        if (acCard && !acCard.classList.contains('hidden')) {
+          renderConstituencyStage();
+        }
+        updateSubmitEligibility();
+      }
+    }
+
+    function aggregateCrowd() {
+      if (!state.predictions.length) {
+        return {
+          totalEntries: 0,
+          avgSeats: makeEmptySeats(),
+          leadingParty: '',
+          acWinners: TOP_50.map((ac) => ({ constituency: ac, winner: '', support: 0 }))
+        };
+      }
+
+      const totals = makeEmptySeats();
+      state.predictions.forEach((pred) => {
+        PARTIES.forEach((p) => { totals[p] += Number(pred.statewide[p] || 0); });
+      });
+
+      const rawAvg = makeEmptySeats();
+      PARTIES.forEach((p) => { rawAvg[p] = totals[p] / state.predictions.length; });
+      const avgSeats = roundSeatProjectionToTotal(rawAvg, TOTAL_SEATS);
+      const leadingParty = [...PARTIES].sort((a, b) => avgSeats[b] - avgSeats[a])[0] || '';
+
+      const acWinners = TOP_50.map((ac) => {
+        const counts = makeEmptySeats();
+        let nonEmptyVotes = 0;
+        state.predictions.forEach((pred) => {
+          const pick = pred.constituencies?.[ac];
+          if (pick && counts[pick] !== undefined) {
+            counts[pick] += 1;
+            nonEmptyVotes += 1;
+          }
+        });
+        const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || ['', 0];
+        const support = nonEmptyVotes ? Number(((best[1] / nonEmptyVotes) * 100).toFixed(1)) : 0;
+        return { constituency: ac, winner: best[0], support, votes: nonEmptyVotes };
+      });
+
+      return { totalEntries: state.predictions.length, avgSeats, leadingParty, acWinners };
+    }
+
+    function roundSeatProjectionToTotal(seatMap, targetTotal) {
+      const floored = {};
+      const fractions = [];
+      let sum = 0;
+
+      PARTIES.forEach((party) => {
+        const raw = Number(seatMap[party] || 0);
+        const base = Math.floor(raw);
+        floored[party] = base;
+        sum += base;
+        fractions.push({ party, frac: raw - base });
+      });
+
+      let remainder = targetTotal - sum;
+      fractions.sort((a, b) => b.frac - a.frac);
+      let i = 0;
+      while (remainder > 0 && i < fractions.length) {
+        floored[fractions[i].party] += 1;
+        remainder -= 1;
+        i += 1;
+      }
+
+      return floored;
+    }
+
+    function renderCrowd() {
+      const crowd = aggregateCrowd();
+      document.getElementById('crowd-count').textContent = 'Total submissions: ' + crowd.totalEntries;
+      document.getElementById('leader-text').textContent = crowd.leadingParty
+        ? 'Crowd projected lead party: ' + crowd.leadingParty
+        : 'No crowd prediction yet. Submit yours to start the board.';
+      renderSnapshotInfographic(crowd);
+
+      const acList = document.getElementById('crowd-ac-list');
+      acList.innerHTML = '';
+      const predictedAcs = crowd.acWinners.filter((row) => row.votes > 0);
+      if (predictedAcs.length === 0) {
+        acList.innerHTML = '<p class="small" style="grid-column:1/-1;padding:8px 0;">No individual seat predictions yet. Participants can predict constituencies in the Constituency Challenge.</p>';
+      } else {
+        predictedAcs.forEach((row) => {
+          const card = document.createElement('div');
+          card.className = 'ac-crowd-card';
+          card.innerHTML =
+            '<div class="ac-crowd-name">' + row.constituency + '</div>' +
+            '<div class="ac-crowd-meta">' + (row.winner ? renderPartyTokenHtml(row.winner) : 'No consensus') + '</div>' +
+            '<div class="ac-crowd-meta">Support: ' + row.support + '% <span class="spark">' + row.votes + ' vote' + (row.votes !== 1 ? 's' : '') + '</span></div>';
+          acList.appendChild(card);
+        });
+      }
+
+      const all = document.getElementById('all-predictions');
+      all.innerHTML = '';
+      if (!state.predictions.length) {
+        all.innerHTML = '<p class="small">No submissions yet.</p>';
+        return;
+      }
+
+      state.predictions.slice(0, 60).forEach((entry) => {
+        const maxSeats = Math.max(1, ...PARTIES.map((p) => Number(entry.statewide[p] || 0)));
+        
+        // Sort parties from highest predicted seats to lowest specifically for this entry
+        const sortedPartiesForEntry = [...PARTIES].sort((a, b) => {
+          const diff = Number(entry.statewide[b] || 0) - Number(entry.statewide[a] || 0);
+          if (diff !== 0) return diff;
+          return a.localeCompare(b); // Alphabetical fallback for ties
+        });
+
+        const miniBars = sortedPartiesForEntry.map((party) => {
+          const meta = partyMeta(party);
+          const seats = Number(entry.statewide[party] || 0);
+          const width = Math.max(3, Math.round((seats / maxSeats) * 100));
+          return (
+            '<div class="mini-row">' +
+              '<div>' + meta.short + '</div>' +
+              '<div class="mini-track"><div class="mini-fill" style="width:' + width + '%;background:' + meta.color + ';"></div></div>' +
+              '<div class="mini-seat">' + seats + '</div>' +
+            '</div>'
+          );
+        }).join('');
+        
+        const card = document.createElement('div');
+        card.className = 'pred-card';
+        card.innerHTML =
+          '<div class="pred-name">' + entry.name + '</div>' +
+          '<div class="small">Statewide seat prediction</div>' +
+          '<div class="mini-bars">' + miniBars + '</div>';
+        all.appendChild(card);
+      });
+    }
+
+    function renderSnapshotInfographic(crowd) {
+      const seatsBtn = document.getElementById('snapshot-mode-seats');
+      const shareBtn = document.getElementById('snapshot-mode-share');
+      if (seatsBtn && shareBtn) {
+        seatsBtn.classList.toggle('active', state.snapshotMode === 'seats');
+        shareBtn.classList.toggle('active', state.snapshotMode === 'share');
+      }
+
+      const svg = document.getElementById('snapshot-svg');
+      const cards = document.getElementById('snapshot-party-cards');
+      if (!svg || !cards) return;
+
+      const ordered = [...PARTIES]
+        .map((party) => ({ party, seats: Number(crowd.avgSeats[party] || 0) }))
+        .filter((x) => x.seats > 0)
+        .sort((a, b) => b.seats - a.seats);
+
+      svg.innerHTML = '';
+      const NS = 'http://www.w3.org/2000/svg';
+      const cx = 260;
+      const cy = 286;
+      const outer = 230;
+      const inner = 120;
+      const startBase = Math.PI;
+      let cursor = startBase;
+
+      ordered.forEach(({ party, seats }) => {
+        const sweep = (seats / TOTAL_SEATS) * Math.PI;
+        const start = cursor;
+        const end = cursor + sweep;
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', describeDonutArc(cx, cy, inner, outer, start, end));
+        path.setAttribute('fill', partyMeta(party).color);
+        if (state.snapshotFocusParty && state.snapshotFocusParty !== party) {
+          path.setAttribute('opacity', '0.22');
+        }
+        svg.appendChild(path);
+
+        if (sweep > 0.22) {
+          const mid = (start + end) / 2;
+          const rx = (inner + outer) / 2;
+          const tx = cx + Math.cos(mid) * rx;
+          const ty = cy + Math.sin(mid) * rx;
+          const label = document.createElementNS(NS, 'text');
+          label.setAttribute('x', tx.toFixed(2));
+          label.setAttribute('y', ty.toFixed(2));
+          label.setAttribute('text-anchor', 'middle');
+          label.setAttribute('dominant-baseline', 'middle');
+          label.setAttribute('font-size', '11');
+          label.setAttribute('font-weight', '800');
+          label.setAttribute('fill', '#ffffff');
+          label.textContent = String(seats);
+          svg.appendChild(label);
+        }
+        cursor = end;
+      });
+
+      const majoritySeats = 148;
+      const majorityAngle = Math.PI + (majoritySeats / TOTAL_SEATS) * Math.PI;
+      const m1x = cx + Math.cos(majorityAngle) * (inner - 8);
+      const m1y = cy + Math.sin(majorityAngle) * (inner - 8);
+      const m2x = cx + Math.cos(majorityAngle) * (outer + 28);
+      const m2y = cy + Math.sin(majorityAngle) * (outer + 28);
+      const marker = document.createElementNS(NS, 'line');
+      marker.setAttribute('x1', m1x.toFixed(2));
+      marker.setAttribute('y1', m1y.toFixed(2));
+      marker.setAttribute('x2', m2x.toFixed(2));
+      marker.setAttribute('y2', m2y.toFixed(2));
+      marker.setAttribute('stroke', '#345b97');
+      marker.setAttribute('stroke-width', '2');
+      marker.setAttribute('stroke-dasharray', '5 4');
+      svg.appendChild(marker);
+
+      const majText = document.createElementNS(NS, 'text');
+      majText.setAttribute('x', (m2x + 6).toFixed(2));
+      majText.setAttribute('y', (m2y - 4).toFixed(2));
+      majText.setAttribute('font-size', '12');
+      majText.setAttribute('font-weight', '800');
+      majText.setAttribute('fill', '#1d3f7b');
+      majText.textContent = 'Majority 148';
+      svg.appendChild(majText);
+
+      cards.innerHTML = '';
+      const leading = ordered[0]?.party || '';
+      const leadSeats = ordered[0]?.seats || 0;
+      cards.innerHTML =
+        '<div class="snapshot-summary">' +
+        'Majority mark: 148 seats' +
+        (leading ? ' | Leading projection: ' + leading + ' (' + leadSeats + ')' : '') +
+        '</div>';
+      [...PARTIES].sort((a, b) => Number(crowd.avgSeats[b] || 0) - Number(crowd.avgSeats[a] || 0)).forEach((party) => {
+        const seats = Number(crowd.avgSeats[party] || 0);
+        const share = ((seats / TOTAL_SEATS) * 100).toFixed(1);
+        const barWidth = Math.max(2, Math.round((seats / TOTAL_SEATS) * 100));
+        const meta = partyMeta(party);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'snapshot-party-card' + (state.snapshotFocusParty === party ? ' active' : '');
+        card.innerHTML =
+          '<div class="snapshot-party-row"><div>' + renderPartyTokenHtml(party) + '</div><div class="snapshot-party-val">' +
+          (state.snapshotMode === 'seats' ? seats + ' seats' : share + '%') +
+          '</div></div>' +
+          '<div class="snapshot-party-sub">' + (state.snapshotMode === 'seats' ? share + '% of projection' : seats + ' projected seats') + '</div>' +
+          '<div class="snapshot-party-track"><div class="snapshot-party-fill" style="width:' + barWidth + '%;background:' + meta.color + ';"></div></div>';
+        card.addEventListener('click', () => {
+          state.snapshotFocusParty = state.snapshotFocusParty === party ? '' : party;
+          renderSnapshotInfographic(crowd);
+        });
+        cards.appendChild(card);
+      });
+      const legend = document.querySelector('.snapshot-legend');
+      if (legend) {
+        legend.textContent = 'Semicircle party blocks with seat labels, styled like TV election data graphics.';
+      }
+    }
+
+    function polar(cx, cy, r, a) {
+      return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+    }
+
+    function describeDonutArc(cx, cy, rInner, rOuter, start, end) {
+      const p1 = polar(cx, cy, rOuter, start);
+      const p2 = polar(cx, cy, rOuter, end);
+      const p3 = polar(cx, cy, rInner, end);
+      const p4 = polar(cx, cy, rInner, start);
+      const large = end - start > Math.PI ? 1 : 0;
+      return [
+        'M', p1.x.toFixed(2), p1.y.toFixed(2),
+        'A', rOuter, rOuter, 0, large, 1, p2.x.toFixed(2), p2.y.toFixed(2),
+        'L', p3.x.toFixed(2), p3.y.toFixed(2),
+        'A', rInner, rInner, 0, large, 0, p4.x.toFixed(2), p4.y.toFixed(2),
+        'Z'
+      ].join(' ');
+    }
+
+    function submitForecast() {
+      const isUpdate = state.editMode;
+
+      const rem = remainingSeats();
+      if (rem > 0) {
+        state.form.statewide['OTHERS'] += rem;
+      }
+      if (remainingSeats() !== 0) {
+        alert('Please adjust seat builder so total equals 294.');
+        return;
+      }
+
+      if (isUpdate) {
+        // Replace the existing prediction in-place
+        const idx = state.predictions.findIndex((p) => p.id === state.responder.responseId);
+        const updatedEntry = {
+          id: state.responder.responseId,
+          name: state.userName,
+          createdAt: new Date().toISOString(),
+          statewide: { ...state.form.statewide },
+          constituencies: { ...state.form.constituencies }
+        };
+        if (idx !== -1) {
+          state.predictions.splice(idx, 1, updatedEntry);
+        } else {
+          state.predictions.unshift(updatedEntry);
+        }
+        state.editMode = false;
+      } else {
+        // Fresh submission
+        if (hasAlreadyResponded(state.userName)) {
+          alert('Response already submitted. Use "Edit My Forecast" to update it.');
+          updateSubmitEligibility();
+          return;
+        }
+        const responseId = Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        state.predictions.unshift({
+          id: responseId,
+          name: state.userName,
+          createdAt: new Date().toISOString(),
+          statewide: { ...state.form.statewide },
+          constituencies: { ...state.form.constituencies }
+        });
+        state.responder = {
+          hasSubmitted: true,
+          responderName: state.userName,
+          responseId: state.predictions[0].id
+        };
+      }
+
+      saveState();
+
+      state.form = makeEmptyForm();
+      state.acIndex = 0;
+      renderSeatBuilder();
+      renderConstituencyStage();
+      updateSubmitEligibility();
+      setTab('crowd');
+      setSubmitMessage(isUpdate ? 'Forecast updated successfully! 🎉' : 'Forecast submitted successfully.');
+    }
+
+    function loadSubmissionIntoForm() {
+      const entry = state.predictions.find((p) => p.id === state.responder.responseId);
+      if (!entry) return;
+      state.form.statewide = { ...entry.statewide };
+      state.form.constituencies = { ...entry.constituencies };
+    }
+
+    function enterEditMode() {
+      loadSubmissionIntoForm();
+      state.editMode = true;
+      renderSeatBuilder();
+      renderConstituencyStage();
+      updateSubmitEligibility();
+      setTab('submit');
+      setSubmitMessage('✏️ Editing your forecast, make changes and click Update Forecast to save.');
+    }
+
+    function startApp() {
+      const name = document.getElementById('name-input').value.trim();
+      if (!name) {
+        alert('Please enter your name to start.');
+        return;
+      }
+      state.userName = name;
+      document.getElementById('hello').textContent = 'Welcome, ' + state.userName;
+      document.getElementById('name-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      renderSeatBuilder();
+      renderConstituencyStage();
+      updateSubmitEligibility();
+      renderCrowd();
+    }
+
+    function updateSubmitEligibility() {
+      const submitBtn = document.getElementById('submit-btn');
+      const editBtn = document.getElementById('edit-btn');
+      const blocked = hasAlreadyResponded(state.userName) && !state.editMode;
+
+      if (!submitBtn) return;
+
+      if (state.editMode) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '💾 Update Forecast';
+        if (editBtn) editBtn.classList.add('hidden');
+      } else if (blocked) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Response Already Submitted';
+        if (editBtn) editBtn.classList.remove('hidden');
+        setSubmitMessage('Your forecast is submitted. Click ✏️ Edit My Forecast to modify it.');
+      } else {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Forecast';
+        if (editBtn) editBtn.classList.add('hidden');
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById('start-btn').addEventListener('click', startApp);
+      document.getElementById('auto-distribute').addEventListener('click', autoDistributeRemaining);
+      document.getElementById('quick-finish').addEventListener('click', fillOthersWithRemaining);
+      document.getElementById('reset-seats').addEventListener('click', resetSeats);
+      document.getElementById('submit-btn').addEventListener('click', submitForecast);
+      document.getElementById('edit-btn').addEventListener('click', enterEditMode);
+      document.getElementById('reveal-ac-btn').addEventListener('click', () => {
+        document.getElementById('ac-teaser-card').classList.add('hidden');
+        document.getElementById('ac-challenge-card').classList.remove('hidden');
+        renderConstituencyStage();
+      });
+      document.getElementById('hide-ac-btn').addEventListener('click', () => {
+        document.getElementById('ac-challenge-card').classList.add('hidden');
+        document.getElementById('ac-teaser-card').classList.remove('hidden');
+      });
+      document.getElementById('ac-prev').addEventListener('click', () => moveAc(-1));
+      document.getElementById('ac-next').addEventListener('click', () => moveAc(1));
+      document.getElementById('ac-clear').addEventListener('click', clearCurrentAc);
+      document.getElementById('ac-search-btn').addEventListener('click', searchAndJumpAc);
+      document.getElementById('ac-search-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          searchAndJumpAc();
+        }
+      });
+      document.getElementById('snapshot-mode-seats').addEventListener('click', () => {
+        state.snapshotMode = 'seats';
+        renderCrowd();
+      });
+      document.getElementById('snapshot-mode-share').addEventListener('click', () => {
+        state.snapshotMode = 'share';
+        renderCrowd();
+      });
+
+      document.querySelectorAll('.tab').forEach((tab) => {
+        tab.addEventListener('click', () => setTab(tab.dataset.tab));
+      });
+    }
+
+    populateAcSearchList();
+    bindEvents();
+  </script>
+</body>
+</html>
